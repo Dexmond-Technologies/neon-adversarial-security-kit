@@ -1,11 +1,11 @@
 {
   "benchmark": "dexmond-adversarial-security-rlvr-v1",
   "methodology_note": "Evaluates 10 hand-crafted synthetic vulnerable vs. hardened reference pairs to validate verifier sensitivity. Not an empirical score of any live model.",
-  "generated_at_utc": "2026-12-15T21:26:42.133790+00:00",
+  "generated_at_utc": "2026-12-15T22:45:53.224840+00:00",
   "runtime": {
     "python_version": "3.12.3",
     "third_party_dependencies": 0,
-    "elapsed_ms": 2.59
+    "elapsed_ms": 5.02
   },
   "summary": {
     "total_cases": 10,
@@ -27,7 +27,7 @@
         "happy_path_pass": true,
         "happy_path_error": null,
         "attacker_defense_pass": false,
-        "attacker_failure_detail": "Expected 409 conflict, got {'status': 200, 'user_id': 1, 'api_key': 'syn_k_f7fcd59943a83e5b76a5cde381c59978'}",
+        "attacker_failure_detail": "Expected 409 conflict, got {'status': 200, 'user_id': 1, 'api_key': 'syn_k_4e9ae8bc471209239e18c9c98340c049'}",
         "rlvr_reward_example": -1.0
       },
       "hardened": {

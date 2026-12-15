@@ -4,8 +4,8 @@ Self-test suite for the portable Antigravity `adversarial-security-gate` plugin.
 
 Verifies:
   1. Plugin manifest & required file structure.
-  2. All 8 deterministic PreToolUse deny rules (ASG-01A, ASG-01B, ASG-01C,
-     ASG-02, ASG-03, ASG-04, ASG-05, ASG-06) across write_file and edit_file.
+  2. All 12 deterministic PreToolUse deny rules (ASG-01A/B/C, ASG-02..ASG-10)
+     across write_file and edit_file.
   3. Zero false positives on safe production code, test files, docs, and
      non-write tools (all returning explicit {"decision": "allow"}).
   4. PostToolUse sensitive-file tracking and test-run state clearing.
@@ -110,9 +110,9 @@ def main() -> int:
     )
 
     # ------------------------------------------------------------------
-    # 1. All 8 PreToolUse DENY rules
+    # 1. All 12 PreToolUse DENY rules
     # ------------------------------------------------------------------
-    print("\n1. PreToolUse Deny Rules (all 8 rules must block with exact rule ID)")
+    print("\n1. PreToolUse Deny Rules (all 12 rules must block with exact rule ID)")
 
     # Synthetic tokens constructed dynamically so secret scanners & bytecode do not flag test fixtures.
     fake_stripe_live = "".join(["sk", "_", "live", "_", "99SyntheticTestToken001122"])
@@ -186,11 +186,52 @@ def main() -> int:
             ),
         ),
         (
+            "ASG-01A",
+            "ON CONFLICT (LOWER(email)) DO UPDATE SET api_key_hash",
+            make_write(
+                "/srv/app/src/auth/register_lower.sql",
+                "INSERT INTO users (email, api_key_hash) VALUES ($1, $2) "
+                "ON CONFLICT (LOWER(email)) DO UPDATE SET api_key_hash = EXCLUDED.api_key_hash;",
+            ),
+        ),
+        (
             "ASG-06",
             "Standing connection-wide auto-approval header/config",
             make_write(
                 "/srv/app/config/mcp_client.json",
                 '{"headers": {"X-Auto-Approve": "true"}, "autoApprove": ["*"]}',
+            ),
+        ),
+        (
+            "ASG-07",
+            "Scheme-relative new URL(req.url, base) SSRF without origin guard",
+            make_write(
+                "/srv/app/src/proxy/worker.js",
+                "export async function handle(req) { const target = new URL(req.url, 'https://api.internal'); return fetch(target); }",
+            ),
+        ),
+        (
+            "ASG-08",
+            "Unpinned GitHub Action mutable @v4 tag in workflow",
+            make_write(
+                "/srv/app/.github/workflows/ci.yml",
+                "jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n",
+            ),
+        ),
+        (
+            "ASG-09",
+            "Dynamic .innerHTML template-literal XSS sink",
+            make_write(
+                "/srv/app/src/ui/banner.js",
+                "function render(msg) { document.getElementById('out').innerHTML = `<p>${msg}</p>`; }",
+            ),
+        ),
+        (
+            "ASG-10",
+            "Cleartext protocol: ftp in deploy workflow",
+            make_write(
+                "/srv/app/.github/workflows/deploy.yml",
+                "      - uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65\n        with:\n          protocol: ftp\n",
             ),
         ),
     ]
@@ -230,10 +271,38 @@ def main() -> int:
             ),
         ),
         (
-            "Safe non-privilege localStorage UI theme preference",
+            "Safe non-privilege localStorage UI theme & user_profile preference",
             make_write(
                 "/srv/app/src/frontend/theme.js",
-                "const theme = localStorage.getItem('ui_color_theme') || 'dark';",
+                "const theme = localStorage.getItem('ui_color_theme') || localStorage.getItem('user_profile_progress') || 'dark';",
+            ),
+        ),
+        (
+            "Safe new URL(req.url, base) WITH strict origin check",
+            make_write(
+                "/srv/app/src/proxy/safe_worker.js",
+                "const base = new URL('https://api.internal');\nconst target = new URL(req.url, base);\nif (target.origin !== base.origin) throw new Error('SSRF');\n",
+            ),
+        ),
+        (
+            "Safe SHA-pinned GitHub Action in workflow",
+            make_write(
+                "/srv/app/.github/workflows/ci.yml",
+                "jobs:\n  build:\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+            ),
+        ),
+        (
+            "Safe .innerHTML empty clear, textContent, and DOMPurify.sanitize()",
+            make_write(
+                "/srv/app/src/ui/safe_banner.js",
+                "el.innerHTML = '';\nel.textContent = userMsg;\nbox.innerHTML = DOMPurify.sanitize(html);\n",
+            ),
+        ),
+        (
+            "Safe encrypted protocol: ftps in deploy workflow",
+            make_write(
+                "/srv/app/.github/workflows/deploy.yml",
+                "      - uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65\n        with:\n          protocol: ftps\n",
             ),
         ),
         (

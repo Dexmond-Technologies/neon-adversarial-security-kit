@@ -56,6 +56,10 @@ Accordingly, `pre_tool_security_gate.py` explicitly emits:
 | `ASG-04` | `CWE-798` | Hardcoded live API key / secret literal (`sk_live_`, `AIza`, `AQ.`, `sk-ant-api`, `AKIA`, `ghp_`, `whsec_`) | Load secrets strictly from environment variables or a runtime secrets broker |
 | `ASG-05` | `CWE-89` | Unparameterized SQL string interpolation from request input (`$_POST`, `${req.body}`) | Use prepared statements with bound parameters |
 | `ASG-06` | `CWE-863` | Standing connection-wide auto-approval (`"X-Auto-Approve": "true"`, `"autoApprove": ["*"]`, `"AUTO_APPROVE": "true"`) | Require explicit per-call confirmation for state-mutating / destructive tool calls |
+| `ASG-07` | `CWE-918` | Scheme-relative SSRF via `new URL(req.url / untrustedPath, baseUrl)` without origin guard | Reject `//` / scheme prefixes and assert `resolved.origin === new URL(baseUrl).origin` |
+| `ASG-08` | `CWE-829` | Unpinned third-party GitHub Action mutable tag (`uses: owner/repo@v4`) in `.github/workflows/*.yml` | Pin third-party GitHub Actions to full 40-character commit SHAs (`@<40-hex-sha> # v4`) |
+| `ASG-09` | `CWE-79` | Dynamic `.innerHTML` / `.outerHTML` / `document.write()` DOM XSS sinks | Use `textContent` / `createElement()` or sanitize explicitly via `DOMPurify.sanitize()` |
+| `ASG-10` | `CWE-319` | Cleartext FTP (`protocol: ftp`, credentialed `ftp://`, `ftp_connect()`) | Use encrypted transport (`protocol: ftps`, `sftp`, or `ftp_ssl_connect()`) |
 
 Test suites (`tests/`, `*.test.*`, `*.spec.*`), documentation (`docs/`, `*.md`), fixtures, and benchmarks are automatically skipped so legitimate negative-test authoring is never impeded.
 

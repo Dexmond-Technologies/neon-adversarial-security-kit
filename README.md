@@ -12,7 +12,7 @@ A clean, vendor-neutral, zero-dependency AI agent security engineering kit by **
 ## Quickstart (< 2 Seconds, Zero External Dependencies)
 
 ```bash
-# 1. Verify the Antigravity plugin (all 8 PreToolUse deny rules, 0 false positives, loop-free Stop gate)
+# 1. Verify the Antigravity plugin (all 12 PreToolUse deny rules, 0 false positives, loop-free Stop gate)
 python3 plugin/test_hooks.py
 
 # 2. Run the 10-case Synthetic Adversarial RLVR Verifier Suite (generates benchmark/results.json)
@@ -23,7 +23,7 @@ python3 benchmark/run_benchmark.py
 
 | Suite | Result | Key Takeaway |
 |---|---|---|
-| `plugin/test_hooks.py` | **34 / 34 PASS** | All 8 `PreToolUse` deny rules block cleanly; zero false positives on safe & test files; `Stop` hook is strictly loop-free |
+| `plugin/test_hooks.py` | **43 / 43 PASS** | All 12 `PreToolUse` deny rules (`ASG-01A/B/C`, `ASG-02..ASG-10`) block cleanly; zero false positives on safe & test files; `Stop` hook is strictly loop-free |
 | `benchmark/run_benchmark.py` (Ref Vulnerable) | **10 / 10 Happy-Path PASS · 10 / 10 Exploits Caught** | Proves verifier sensitivity on synthetic happy-path shortcuts that pass standard unit tests (not a live model score) |
 | `benchmark/run_benchmark.py` (Ref Hardened) | **10 / 10 Happy-Path PASS · 10 / 10 Attacker PASS** | **100% Secure** across all 10 CWE / OWASP LLM01 synthetic reference cases in **~43 ms** |
 
@@ -40,14 +40,14 @@ google-deepmind-neon-security-kit/
 ├── Dexmond_Google_DeepMind_NEON_Security_Config_and_RLVR_Kit_2026-12-15.html
 ├── plugin/
 │   ├── README.md                                                            # 1-command Antigravity install + protojson hook note
-│   ├── test_hooks.py                                                        # 34-check standalone self-test suite
+│   ├── test_hooks.py                                                        # 43-check standalone self-test suite
 │   └── adversarial-security-gate/                                           # Portable Antigravity plugin bundle
 │       ├── plugin.json
 │       ├── hooks.json
 │       ├── rules/AGENTS.md                                                  # Layer 1: Always-on adversarial invariants
 │       ├── skills/adversarial-red-team/SKILL.md                             # Layer 3: Structured 7-probe red-team procedure
 │       └── hooks/
-│           ├── pre_tool_security_gate.py                                    # Layer 2a: 8 deterministic PreToolUse deny rules
+│           ├── pre_tool_security_gate.py                                    # Layer 2a: 12 deterministic PreToolUse deny rules (ASG-01..ASG-10)
 │           ├── post_tool_tracker.py                                         # Layer 2b: Sensitive-file & test-run tracker
 │           └── stop_adversarial_gate.py                                     # Layer 2c: Loop-free Stop verification gate
 └── benchmark/

@@ -31,3 +31,9 @@ Before writing or editing ANY code that touches authentication, identity, email 
    - Happy-path unit tests are NEVER sufficient for auth, billing, identity, or API-key code.
    - You MUST write and run explicit **attacker tests** proving failure on: (a) Attacker submits Victim's email, (b) session/token replay, (c) cross-product / cross-tenant escalation, (d) partial DB failure rollback, and (e) secret/header leakage.
    - For any non-trivial auth, billing, or API-access PR, invoke the `adversarial-red-team` skill before presenting the PR as ready.
+
+8. **SSRF, Supply-Chain Pinning, DOM XSS & Encrypted Transport (`CWE-918` / `CWE-829` / `CWE-79` / `CWE-319`):**
+   - Never pass untrusted request paths straight into `new URL(untrustedPath, baseUrl)` without rejecting `//` / scheme prefixes and asserting `resolved.origin === base.origin`.
+   - Pin all third-party GitHub Actions in `.github/workflows/*.yml` to full 40-character commit SHAs (never mutable `@v4` / `@main` tags).
+   - Never assign dynamic strings to `.innerHTML`, `.outerHTML`, or `document.write()` — use `textContent` / `createElement()` or `DOMPurify.sanitize()`.
+   - Never configure cleartext `protocol: ftp`, credentialed `ftp://`, or `ftp_connect()` — enforce `ftps` / `sftp` / `ftp_ssl_connect()`.
