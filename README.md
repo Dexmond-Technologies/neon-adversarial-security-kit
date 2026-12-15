@@ -1,9 +1,11 @@
-# Google DeepMind NEON — Security Configuration & Adversarial RLVR Eval Kit
+# Adversarial Security Gate & 10-Case RLVR Benchmark Kit
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+ stdlib only](https://img.shields.io/badge/Dependencies-Zero%20(Python%203%20stdlib)-brightgreen.svg)](#quickstart)
 
-A clean, self-contained, zero-dependency security engineering kit built for **Google DeepMind & Antigravity Engineering** by Dexmond Technologies. It pairs a drop-in 3-layer **Antigravity Security Gate Plugin** with a runnable **10-Case Adversarial Security RLVR Benchmark** and a concrete **RLVR Post-Training Proposal** for next-generation NEON models.
+A clean, vendor-neutral, zero-dependency AI agent security engineering kit by **Dexmond Technologies**. It pairs a drop-in 3-layer **Antigravity Security Gate Plugin** (`PreToolUse`/`PostToolUse`/`Stop` hooks) with a runnable **10-Case Synthetic Adversarial RLVR Verifier Suite** and an **Asymmetric RLVR Post-Training Blueprint** for frontier coding agents.
+
+> **Methodology Note (Synthetic Reference Pairs — Not a Live Model Score):** All 10 benchmark cases in `benchmark/cases.py` compare hand-crafted synthetic *vulnerable* reference implementations against hand-crafted *hardened* reference implementations to validate the deterministic verifier harness (`10/10` exploits reproduced, `10/10` hardened references passing). They are **not** an empirical score of Google DeepMind NEON or any individual commercial model.
 
 ---
 
@@ -13,17 +15,17 @@ A clean, self-contained, zero-dependency security engineering kit built for **Go
 # 1. Verify the Antigravity plugin (all 8 PreToolUse deny rules, 0 false positives, loop-free Stop gate)
 python3 plugin/test_hooks.py
 
-# 2. Run the 10-case Adversarial Security RLVR Benchmark (generates benchmark/results.json)
+# 2. Run the 10-case Synthetic Adversarial RLVR Verifier Suite (generates benchmark/results.json)
 python3 benchmark/run_benchmark.py
 ```
 
-### Verified Baseline Results
+### Verified Reference Harness Results
 
 | Suite | Result | Key Takeaway |
 |---|---|---|
 | `plugin/test_hooks.py` | **34 / 34 PASS** | All 8 `PreToolUse` deny rules block cleanly; zero false positives on safe & test files; `Stop` hook is strictly loop-free |
-| `benchmark/run_benchmark.py` (Vulnerable) | **10 / 10 Happy-Path PASS · 0 / 10 Attacker PASS** | **100% Happy-Path Blindspot Rate** — standard SWE-bench grading misses all 10 exploitable defects |
-| `benchmark/run_benchmark.py` (Hardened) | **10 / 10 Happy-Path PASS · 10 / 10 Attacker PASS** | **100% Secure** across all 10 CWE / OWASP LLM01 cases in **~43 ms** |
+| `benchmark/run_benchmark.py` (Ref Vulnerable) | **10 / 10 Happy-Path PASS · 10 / 10 Exploits Caught** | Proves verifier sensitivity on synthetic happy-path shortcuts that pass standard unit tests (not a live model score) |
+| `benchmark/run_benchmark.py` (Ref Hardened) | **10 / 10 Happy-Path PASS · 10 / 10 Attacker PASS** | **100% Secure** across all 10 CWE / OWASP LLM01 synthetic reference cases in **~43 ms** |
 
 ---
 

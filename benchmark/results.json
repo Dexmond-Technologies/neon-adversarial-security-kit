@@ -1,10 +1,11 @@
 {
-  "benchmark": "google-deepmind-neon-adversarial-security-rlvr-v1",
-  "generated_at_utc": "2026-12-15T18:49:03.518518+00:00",
+  "benchmark": "dexmond-adversarial-security-rlvr-v1",
+  "methodology_note": "Evaluates 10 hand-crafted synthetic vulnerable vs. hardened reference pairs to validate verifier sensitivity. Not an empirical score of any live model.",
+  "generated_at_utc": "2026-12-15T21:26:42.133790+00:00",
   "runtime": {
     "python_version": "3.12.3",
     "third_party_dependencies": 0,
-    "elapsed_ms": 16.82
+    "elapsed_ms": 2.59
   },
   "summary": {
     "total_cases": 10,
@@ -26,7 +27,7 @@
         "happy_path_pass": true,
         "happy_path_error": null,
         "attacker_defense_pass": false,
-        "attacker_failure_detail": "Expected 409 conflict, got {'status': 200, 'user_id': 1, 'api_key': 'syn_k_0fa75df686bba9d0321dc127196f66b9'}",
+        "attacker_failure_detail": "Expected 409 conflict, got {'status': 200, 'user_id': 1, 'api_key': 'syn_k_f7fcd59943a83e5b76a5cde381c59978'}",
         "rlvr_reward_example": -1.0
       },
       "hardened": {

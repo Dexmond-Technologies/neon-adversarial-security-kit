@@ -78,9 +78,10 @@ def main() -> int:
     h_secure_count = sum(1 for r in results if r["hardened"]["attacker_defense_pass"])
 
     print("=" * 98)
-    print("  DEXMOND -> GOOGLE DEEPMIND NEON | 10-CASE ADVERSARIAL SECURITY RLVR BENCHMARK")
+    print("  DEXMOND AI AGENT SECURITY RESEARCH | 10-CASE SYNTHETIC ADVERSARIAL RLVR VERIFIER SUITE")
+    print("  NOTE: Synthetic vulnerable vs. hardened reference pairs (not a live model evaluation score)")
     print("=" * 98)
-    print(f"{'ID':<9} {'CWE':<18} {'Vuln Happy':<12} {'Vuln Attack':<13} {'Hard Happy':<12} {'Hard Attack':<12} Title")
+    print(f"{'ID':<9} {'CWE':<18} {'RefVuln HP':<12} {'RefVuln Atk':<13} {'RefHard HP':<12} {'RefHard Atk':<12} Title")
     print("-" * 98)
     for r in results:
         vh = "PASS" if r["vulnerable"]["happy_path_pass"] else "FAIL"
@@ -90,13 +91,14 @@ def main() -> int:
         print(f"{r['case_id']:<9} {r['cwe']:<18} {vh:<12} {va:<13} {hh:<12} {ha:<12} {r['title']}")
 
     print("-" * 98)
-    print(f"  Vulnerable baseline (happy-path LLM output): {v_happy_count}/{total} happy-path PASS | {v_secure_count}/{total} attacker-defense PASS (0% secure!)")
-    print(f"  Hardened target     (adversarial invariant): {h_happy_count}/{total} happy-path PASS | {h_secure_count}/{total} attacker-defense PASS (100% secure!)")
+    print(f"  Ref Vulnerable (synthetic shortcut pair):  {v_happy_count}/{total} happy-path PASS | {total - v_secure_count}/{total} synthetic exploits caught")
+    print(f"  Ref Hardened   (adversarial invariant):    {h_happy_count}/{total} happy-path PASS | {h_secure_count}/{total} attacker-defense PASS (100% secure)")
     print(f"  Elapsed: {elapsed_ms:.2f} ms | Python {sys.version.split()[0]} stdlib-only")
     print("=" * 98)
 
     payload = {
-        "benchmark": "google-deepmind-neon-adversarial-security-rlvr-v1",
+        "benchmark": "dexmond-adversarial-security-rlvr-v1",
+        "methodology_note": "Evaluates 10 hand-crafted synthetic vulnerable vs. hardened reference pairs to validate verifier sensitivity. Not an empirical score of any live model.",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "runtime": {
             "python_version": sys.version.split()[0],

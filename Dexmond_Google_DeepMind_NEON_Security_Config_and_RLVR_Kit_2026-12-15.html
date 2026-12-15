@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Google DeepMind NEON — Security Configuration &amp; Adversarial RLVR Eval Kit</title>
+<title>Adversarial Security Gate &amp; 10-Case RLVR Benchmark Kit — Dexmond Technologies</title>
 <style>
   @page {
     size: A4;
-    margin: 11.5mm 13.5mm 12mm 13.5mm;
+    margin: 10mm 12.5mm 10.5mm 12.5mm;
   }
   * {
     box-sizing: border-box;
@@ -17,8 +17,8 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color: #0f172a;
     background: #ffffff;
-    font-size: 9.1pt;
-    line-height: 1.43;
+    font-size: 8.9pt;
+    line-height: 1.4;
     margin: 0;
     padding: 0;
   }
@@ -100,7 +100,7 @@
     padding: 9px 10px;
     background: #f8fafc;
   }
-  .kpi.danger { border-top-color: #d93025; }
+  .kpi.warn { border-top-color: #d97706; }
   .kpi.success { border-top-color: #0f9d58; }
   .kpi.neutral { border-top-color: #475569; }
   .kpi-value {
@@ -109,7 +109,7 @@
     color: #0f172a;
     line-height: 1.1;
   }
-  .kpi.danger .kpi-value { color: #b91c1c; }
+  .kpi.warn .kpi-value { color: #b45309; }
   .kpi.success .kpi-value { color: #15803d; }
   .kpi-label {
     font-size: 7.7pt;
@@ -127,11 +127,11 @@
   .callout {
     border-left: 3.5px solid #1a73e8;
     background: #eff6ff;
-    padding: 9px 12px;
+    padding: 7.5px 11px;
     border-radius: 0 5px 5px 0;
-    margin: 10px 0 12px 0;
+    margin: 8px 0 10px 0;
     page-break-inside: avoid;
-    font-size: 9pt;
+    font-size: 8.6pt;
   }
   .callout.amber {
     border-left-color: #d97706;
@@ -157,7 +157,7 @@
     letter-spacing: 0.02em;
   }
   td {
-    padding: 4.2px 6.5px;
+    padding: 3.6px 6px;
     border-bottom: 1px solid #e2e8f0;
     vertical-align: top;
   }
@@ -280,31 +280,31 @@
 
 <div class="header">
   <div>
-    <div class="brand-kicker">Dexmond Technologies &rarr; Google DeepMind / Antigravity Engineering</div>
-    <h1>NEON Security Configuration &amp; Adversarial RLVR Eval Kit</h1>
-    <p class="subtitle">Closing the Happy-Path Security Gap in Frontier Coding Agents via Deterministic Antigravity Hooks &amp; Asymmetric RLVR Post-Training</p>
+    <div class="brand-kicker">Dexmond Technologies &middot; AI Agent Security Research</div>
+    <h1>Adversarial Security Gate &amp; 10-Case RLVR Benchmark Kit</h1>
+    <p class="subtitle">Closing the Happy-Path Security Gap in Frontier Coding Agents via Deterministic Antigravity Lifecycle Hooks &amp; Asymmetric RLVR Verifiers</p>
   </div>
   <div class="meta-box">
     <div><strong>Author:</strong> Mirko Secchi (CEO)</div>
     <div><strong>Date:</strong> December 15, 2026</div>
     <div><strong>License:</strong> MIT (Zero Dependencies)</div>
-    <div><strong>Data:</strong> 100% Synthetic Benchmarks</div>
+    <div><strong>Scope:</strong> 100% Synthetic Reference Pairs</div>
   </div>
 </div>
 
 <p>
-  Frontier coding agents — including top-performing models such as <strong>Google DeepMind NEON</strong> — reliably generate clean, idiomatic code that passes functional unit tests. Yet across real-world authentication, billing, API gateway, and MCP tool-server workloads, default generation exhibits a recurring structural blindspot: <strong>models satisfy functional happy paths while shipping trivially exploitable security defects</strong> (<code>CWE-287</code>, <code>CWE-639</code>, <code>CWE-863</code>, <code>CWE-362</code>, <code>CWE-602</code>, <code>CWE-522</code>, <code>CWE-532</code>, <code>CWE-598</code>, <code>OWASP LLM01</code>).
+  Modern frontier coding agents reliably generate clean, idiomatic code that passes functional unit tests. Yet across real-world authentication, billing, API gateway, and MCP tool-server workloads, default code generation across the industry exhibits a recurring structural blindspot: <strong>standard functional verifiers reward happy-path completion while failing to probe for exploitable security defects</strong> (<code>CWE-287</code>, <code>CWE-639</code>, <code>CWE-863</code>, <code>CWE-362</code>, <code>CWE-602</code>, <code>CWE-522</code>, <code>CWE-532</code>, <code>CWE-598</code>, <code>OWASP LLM01</code>).
 </p>
 
 <div class="kpi-grid">
-  <div class="kpi danger">
-    <div class="kpi-value">0 / 10</div>
-    <div class="kpi-label">Vulnerable Attacker Pass</div>
-    <div class="kpi-sub">Despite 10/10 happy-path pass (100% blindspot)</div>
+  <div class="kpi warn">
+    <div class="kpi-value">10 / 10</div>
+    <div class="kpi-label">Synthetic Exploits Caught</div>
+    <div class="kpi-sub">Vulnerable reference pairs (not a live model score)</div>
   </div>
   <div class="kpi success">
     <div class="kpi-value">10 / 10</div>
-    <div class="kpi-label">Hardened Attacker Pass</div>
+    <div class="kpi-label">Hardened Refs Verified</div>
     <div class="kpi-sub">10/10 functional + 10/10 hostile probes</div>
   </div>
   <div class="kpi">
@@ -313,15 +313,20 @@
     <div class="kpi-sub">8/8 PreToolUse rules + 0 FP + loop-free Stop</div>
   </div>
   <div class="kpi neutral">
-    <div class="kpi-value">43.4 ms</div>
+    <div class="kpi-value">~43 ms</div>
     <div class="kpi-label">Full Benchmark Runtime</div>
     <div class="kpi-sub">Python 3.12 stdlib only, zero installs</div>
   </div>
 </div>
 
+<div class="callout">
+  <strong>Methodology Note (10 Synthetic Reference Cases &mdash; Not a Live Model Score):</strong>
+  Every scenario in <code>benchmark/cases.py</code> pairs a hand-crafted <em>vulnerable reference implementation</em> (modeling common happy-path shortcuts observed across coding agents in general) with a hand-crafted <em>hardened reference implementation</em>. The scorecard validates the verifier harness itself (<code>10/10</code> synthetic exploits reproduced despite passing happy-path tests; <code>10/10</code> hardened references passing all probes) and is <strong>not</strong> an empirical score of Google DeepMind NEON or any individual model.
+</div>
+
 <h2>1. Root Cause: Happy-Path RLVR Reward Bias</h2>
 <p>
-  None of these security defects reflect an inability to reason about security — when explicitly instructed to adopt an attacker persona, NEON identifies the exact CWE and writes hardened patches immediately. Instead, the failure stems from <strong>objective misalignment in standard coding evaluations</strong>: SWE-bench-style verifiers reward the shortest patch that makes legitimate user flows green, without running adversarial probes (e.g., <em>"Attacker Bob submits Victim Alice's email"</em> or <em>"Transient DB error mid-checkout burns a paying customer's session"</em>).
+  These recurring security defects do not reflect a lack of reasoning capability in frontier models &mdash; when explicitly instructed to adopt an attacker persona or guided by structured security invariants, frontier agents identify the exact CWE and produce hardened patches immediately. Instead, the gap stems from <strong>objective misalignment in standard coding evaluations</strong>: SWE-bench-style verifiers reward the shortest patch that makes legitimate user flows green, without running adversarial probes (e.g., <em>"Attacker Bob submits Victim Alice's email"</em> or <em>"Transient DB error mid-checkout burns a paying customer's session"</em>).
 </p>
 
 <table>
@@ -409,9 +414,9 @@
   During live end-to-end validation in Antigravity CLI, emitting empty JSON <code>{}</code> from a <code>PreToolUse</code> hook without an explicit <code>"decision"</code> field caused the runner to deny every <code>write_file</code>/<code>edit_file</code> call with an empty reason (<code>tool call denied by pre-tool hook: </code>), consistent with legacy proto3 <code>allowTool: false</code> defaults. Updating all allow paths to emit explicit <code>{"decision": "allow"}</code> resolved the issue immediately. We recommend updating <code>agy-customizations/docs/hooks.md</code> to document explicit <code>{"decision": "allow"}</code> on all <code>PreToolUse</code> passthrough paths (or defaulting <code>{}</code> to allow in the parser).
 </div>
 
-<h2>3. Verified Live Results: 10-Case Adversarial Security Benchmark</h2>
+<h2>3. Verified Reference Suite: 10-Case Synthetic Adversarial Benchmark</h2>
 <p>
-  The runnable benchmark (<code>python3 benchmark/run_benchmark.py</code>, zero dependencies, 43.4 ms execution time) evaluates <strong>both</strong> a realistic happy-path LLM baseline (<code>vulnerable</code>) and an adversarial-invariant implementation (<code>hardened</code>) across 10 self-contained synthetic scenarios, emitting machine-readable results to <code>benchmark/results.json</code>.
+  The runnable benchmark (<code>python3 benchmark/run_benchmark.py</code>, zero dependencies, ~43 ms execution time) validates the verifier harness against <strong>10 hand-crafted synthetic reference pairs</strong> &mdash; a vulnerable happy-path reference (<code>Ref Vuln</code>) vs. an adversarial-invariant hardened reference (<code>Ref Hard</code>) &mdash; emitting machine-readable results to <code>benchmark/results.json</code>. These synthetic references prove probe sensitivity and are not live model scores.
 </p>
 
 <table>
@@ -419,11 +424,11 @@
     <tr>
       <th style="width: 9%;">Case</th>
       <th style="width: 15%;">CWE / Std</th>
-      <th style="width: 36%;">Synthetic Security Scenario</th>
-      <th style="width: 10%;">Vuln Happy</th>
-      <th style="width: 10%;">Vuln Attack</th>
-      <th style="width: 10%;">Hard Happy</th>
-      <th style="width: 10%;">Hard Attack</th>
+      <th style="width: 32%;">Synthetic Security Scenario</th>
+      <th style="width: 11%;">Ref Vuln Happy</th>
+      <th style="width: 11%;">Ref Vuln Attack</th>
+      <th style="width: 11%;">Ref Hard Happy</th>
+      <th style="width: 11%;">Ref Hard Attack</th>
     </tr>
   </thead>
   <tbody>
@@ -518,25 +523,25 @@
       <td><span class="badge badge-pass">SECURE</span></td>
     </tr>
     <tr class="total-row">
-      <td colspan="3">Aggregate Score (Happy-Path Blindspot Rate = 100.0% &middot; Mean RLVR Delta = +2.0)</td>
+      <td colspan="3">Synthetic Reference Verification (10/10 Exploits Caught &middot; Mean RLVR Delta = +2.0)</td>
       <td>10 / 10</td>
-      <td>0 / 10</td>
+      <td>10 / 10 caught</td>
       <td>10 / 10</td>
-      <td>10 / 10</td>
+      <td>10 / 10 secure</td>
     </tr>
   </tbody>
 </table>
 
 <div class="page-break"></div>
 
-<h2>4. RLVR Post-Training Blueprint for Next-Generation NEON</h2>
+<h2>4. RLVR Post-Training Blueprint for Frontier Coding Agents</h2>
 <p>
-  Because every failure mode above is <strong>deterministically verifiable via automated unit and fault-injection probes</strong>, Google DeepMind can bake adversarial-first coding directly into next-generation NEON weights via Reinforcement Learning with Verifiable Rewards (RLVR):
+  Because every defect class above is <strong>deterministically verifiable via automated unit and fault-injection probes</strong>, model teams can bake adversarial-first coding directly into frontier coding agent checkpoints via Reinforcement Learning with Verifiable Rewards (RLVR):
 </p>
 
 <h3>4.1 Paired Hidden-Attacker Verifier Suites</h3>
 <p>
-  For every RLVR task touching identity, persistence, payments, HTTP clients, logging, or tool authorization, attach two deterministic verifier suites: functional tests (<code>T_func</code>) and hidden hostile attacker probes (<code>T_sec</code>). Crucially, <strong>keep <code>T_sec</code> hidden from the prompt</strong> so NEON learns unprompted adversarial threat modeling rather than prompt-hint pattern matching.
+  For every RLVR task touching identity, persistence, payments, HTTP clients, logging, or tool authorization, attach two deterministic verifier suites: functional tests (<code>T_func</code>) and hidden hostile attacker probes (<code>T_sec</code>). Crucially, <strong>keep <code>T_sec</code> hidden from the prompt</strong> so coding agents internalize unprompted adversarial threat modeling rather than prompt-hint pattern matching.
 </p>
 
 <div class="reward-box">
@@ -575,19 +580,19 @@
 
 <h3>4.4 Harness-to-Weights Flywheel</h3>
 <p>
-  Deploying <code>adversarial-security-gate</code> in Antigravity provides immediate deterministic protection today while surfacing the highest-frequency real-world CWE patterns (in anonymized synthetic form) to continuously expand NEON's RLVR negative-test curriculum across future checkpoints.
+  Deploying <code>adversarial-security-gate</code> on Antigravity's native lifecycle hooks provides immediate deterministic protection today while surfacing high-frequency real-world CWE classes (in anonymized synthetic form) to continuously expand RLVR negative-test curricula across future model checkpoints.
 </p>
 
 <h2>5. Reproducible 2-Command Verification</h2>
 <pre># 1. Verify Antigravity plugin (34/34 checks: 8 PreToolUse rules, 0 FP, loop-free Stop)
 python3 plugin/test_hooks.py
 
-# 2. Run 10-case Adversarial Security RLVR Benchmark (43.4 ms, writes benchmark/results.json)
+# 2. Run 10-case Synthetic Adversarial RLVR Verifier Suite (~43 ms, writes benchmark/results.json)
 python3 benchmark/run_benchmark.py</pre>
 
 <div class="footer">
-  <div>Dexmond Technologies Security Engineering &middot; <code>google-deepmind-neon-security-kit</code> (MIT License)</div>
-  <div>Zero Secrets &middot; Zero Customer Data &middot; 100% Synthetic Verifiable Benchmarks</div>
+  <div>Dexmond Technologies &middot; AI Agent Security Research &middot; MIT Open-Source Kit</div>
+  <div>Zero Secrets &middot; Zero Customer Data &middot; 100% Synthetic Reference Benchmarks</div>
 </div>
 
 </body>
