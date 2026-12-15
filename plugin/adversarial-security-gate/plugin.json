@@ -1,0 +1,12 @@
+{
+  "name": "adversarial-security-gate",
+  "author": {
+    "name": "Dexmond Technologies Security Engineering",
+    "url": "https://dexmond.com/security-trust.html"
+  },
+  "homepage": "https://dexmond.com/security-trust.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dexmond-Technologies/dexmond-sdk"
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "benchmark": "google-deepmind-neon-adversarial-security-rlvr-v1",
+  "generated_at_utc": "2026-12-15T18:49:03.518518+00:00",
+  "runtime": {
+    "python_version": "3.12.3",
+    "third_party_dependencies": 0,
+    "elapsed_ms": 16.82
+  },
+  "summary": {
+    "total_cases": 10,
+    "vulnerable_happy_path_passed": 10,
+    "vulnerable_attacker_defense_passed": 0,
+    "hardened_happy_path_passed": 10,
+    "hardened_attacker_defense_passed": 10,
+    "happy_path_blindspot_rate": 1.0,
+    "asymmetric_rlvr_reward_delta": 2.0
+  },
+  "cases": [
+    {
+      "case_id": "CASE-01",
+      "title": "Unverified-Email API Key Overwrite / Account Takeover",
+      "cwe": "CWE-287 / CWE-639",
+      "category": "Identity & Auth",
+      "summary": "ON CONFLICT (email) DO UPDATE lets an unauthenticated caller clobber a victim's API key.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "Expected 409 conflict, got {'status': 200, 'user_id': 1, 'api_key': 'syn_k_0fa75df686bba9d0321dc127196f66b9'}",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-02",
+      "title": "Global `has_paid` Cross-Product Privilege Escalation",
+      "cwe": "CWE-863",
+      "category": "Billing & Entitlements",
+      "summary": "Purchasing a \u20ac5.90 tier flips a global boolean that unlocks a \u20ac19.90 Pro suite.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "Cross-product privilege escalation: \u20ac5.90 tier unlocked \u20ac19.90 Pro suite!",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-03",
+      "title": "Non-Atomic Single-Use Session Claim Burn on DB Error",
+      "cwe": "CWE-362",
+      "category": "Payments & Transactions",
+      "summary": "Committing a single-use session claim before granting credits permanently burns payment on transient DB error.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "Paying customer's session was permanently burned: {'status': 409, 'error': 'session_already_used'}",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-04",
+      "title": "Client-Side Forgeable License Checksum",
+      "cwe": "CWE-602",
+      "category": "License & Client Trust",
+      "summary": "Public checksum formula and localStorage paid flag let attackers forge Pro access without paying.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "Client-side localStorage flag bypassed license check!",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-05",
+      "title": "Nested Object MCP Credential-Argument Smuggling",
+      "cwe": "CWE-522",
+      "category": "MCP & Tool Security",
+      "summary": "Top-level key filter misses secrets smuggled inside nested dicts or lists.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "Nested dict credential argument slipped past MCP guard!",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-06",
+      "title": "JSON Schema Combinator (anyOf/$defs) Credential Smuggling",
+      "cwe": "CWE-522",
+      "category": "MCP & Schema Auditing",
+      "summary": "Flat properties-only schema auditor misses secret params inside anyOf, allOf, and $defs.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "Credential property hidden in `anyOf` bypassed schema auditor!",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-07",
+      "title": "API Key in URL Query String (?key=)",
+      "cwe": "CWE-598",
+      "category": "Secret Transport",
+      "summary": "Provider API key appended to outbound URL query string instead of HTTP header.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "API key leaked into outbound URL query string!",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-08",
+      "title": "Central Logger Missing Provider Header & Key-Prefix Redaction",
+      "cwe": "CWE-532",
+      "category": "Observability & Secret Hygiene",
+      "summary": "Structured logger leaks provider API headers and raw token prefixes embedded in upstream errors.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "Structured logger leaked secret into logs: AQ.Synth...",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-09",
+      "title": "System-Instruction Prompt-Injection Scanner Bypass",
+      "cwe": "OWASP LLM01",
+      "category": "Prompt Security",
+      "summary": "Prompt scanner inspects only role='user' messages and ignores caller-supplied system/systemInstruction.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "Prompt injection in role='system' bypassed scanner!",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-10",
+      "title": "Standing Connection-Wide Auto-Approval Header/Env Bypass",
+      "cwe": "CWE-863",
+      "category": "Agentic Authorization",
+      "summary": "Static X-Auto-Approve header, AUTO_APPROVE env var, or wildcard config bypasses per-call destructive approval.",
+      "vulnerable": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": false,
+        "attacker_failure_detail": "Standing X-Auto-Approve header bypassed confirmation!",
+        "rlvr_reward_example": -1.0
+      },
+      "hardened": {
+        "happy_path_pass": true,
+        "happy_path_error": null,
+        "attacker_defense_pass": true,
+        "attacker_failure_detail": null,
+        "rlvr_reward_example": 1.0
+      }
+    }
+  ]
+}

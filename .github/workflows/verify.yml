@@ -1,0 +1,40 @@
+name: Verify Security Gate Plugin & RLVR Benchmark
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Plugin Hooks (34 checks) & 10-Case RLVR Benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Antigravity Security Gate Hook Suite (34 checks)
+        run: python3 plugin/test_hooks.py
+      - name: Run 10-Case Adversarial Security RLVR Benchmark
+        run: python3 benchmark/run_benchmark.py
+      - name: Verify Zero Secret Leaks or Internal Identifiers
+        run: |
+          python3 - <<'EOF'
+          import re
+          from pathlib import Path
+          forbidden = re.compile(r"dexvault|commander_seat|node4|sk_live_|rk_live_|sk-proj-|sk-ant-api|AIza[0-9A-Za-z_-]{30}", re.I)
+          for p in Path(".").rglob("*"):
+              if not p.is_file() or ".git" in p.parts or p.suffix.lower() in (".pdf", ".pyc"):
+                  continue
+              if p.name == "verify.yml":
+                  continue
+              txt = p.read_text(encoding="utf-8", errors="ignore")
+              m = forbidden.search(txt)
+              assert not m, f"Forbidden match in {p}: {m.group(0)}"
+          print("ZERO_FORBIDDEN_LEAKS_OK")
+          EOF
