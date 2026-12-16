@@ -43,9 +43,14 @@ YAML_EXTS = {".yml", ".yaml"}
 SKIP_PATH_RE = re.compile(
     r"(^|/)("
     r"tests?|__tests__|spec|specs|fixtures?|mocks?|benchmark|benchmarks|"
-    r"docs?|examples?|reports?|adversarial-security-gate|google-deepmind-neon-security-kit"
+    r"docs?|examples?|adversarial-security-gate|google-deepmind-neon-security-kit"
     r")(/|$)|"
     r"(\.test\.|_test\.|\.spec\.|\.md$)",
+    re.IGNORECASE,
+)
+
+SYNTHETIC_SECRET_MARKER_RE = re.compile(
+    r"(EXAMPLE|DUMMY|PLACEHOLDER|FAKE|REDACTED|YOUR_|xxxx|00000000|12345678|abcdef12)",
     re.IGNORECASE,
 )
 
@@ -55,7 +60,15 @@ URL_ORIGIN_GUARD_RE = re.compile(
     r"^\s*if\s*\([^)]*['\"]//['\"]|isSafeRelativePath|assertSameOrigin)",
     re.IGNORECASE | re.MULTILINE,
 )
+JS_COMMENT_RE = re.compile(r"//[^\n]*|/\*[\s\S]*?\*/")
 DOMPURIFY_GUARD_RE = re.compile(r"DOMPurify\.sanitize\s*\(", re.IGNORECASE)
+
+
+def _has_local_origin_guard(content: str, m: re.Match[str]) -> bool:
+    win_start = max(0, m.start() - 400)
+    win_end = min(len(content), m.end() + 600)
+    window = JS_COMMENT_RE.sub(" ", content[win_start:win_end])
+    return bool(URL_ORIGIN_GUARD_RE.search(window))
 
 # Rule tuple: (rule_id, cwe, regex, message, path_ext_predicate, content_exemption_predicate)
 Rule = tuple[
@@ -195,7 +208,7 @@ RULES: list[Rule] = [
         "Scheme-relative SSRF risk: new URL(untrustedPath, baseUrl) silently discards baseUrl when untrustedPath starts with '//evil.com' or 'https://'. "
         "Reject '//' and protocol prefixes, and assert resolved.origin === new URL(baseUrl).origin before fetching.",
         lambda _p, ext: ext in JS_EXTS,
-        lambda content, _m: bool(URL_ORIGIN_GUARD_RE.search(content)),
+        _has_local_origin_guard,
     ),
     (
         "ASG-08",
@@ -257,7 +270,17 @@ def main() -> int:
     try:
         payload = json.load(sys.stdin)
     except Exception:
-        print('{"decision": "allow"}')
+        print(json.dumps({
+            "decision": "deny",
+            "reason": "Adversarial Security Gate BLOCKED tool call: malformed JSON stdin payload (fail-closed).",
+        }))
+        return 0
+
+    if not isinstance(payload, dict):
+        print(json.dumps({
+            "decision": "deny",
+            "reason": "Adversarial Security Gate BLOCKED tool call: non-object JSON payload (fail-closed).",
+        }))
         return 0
 
     tool_call = payload.get("toolCall") or {}
@@ -274,7 +297,8 @@ def main() -> int:
 
     norm_path = path_str.replace("\\", "/")
     ext = Path(norm_path).suffix.lower()
-    if ext not in CODE_EXTS or SKIP_PATH_RE.search(norm_path):
+    is_skipped_path = bool(SKIP_PATH_RE.search(norm_path))
+    if ext not in CODE_EXTS and not is_skipped_path:
         print('{"decision": "allow"}')
         return 0
 
@@ -283,15 +307,21 @@ def main() -> int:
     for rule_id, cwe, pattern, msg, scope_fn, exempt_fn in RULES:
         if rule_id in seen_rules:
             continue
+        # On test/doc/fixture paths, still enforce ASG-04 live secret detection (ignoring obvious synthetic placeholders)
+        if is_skipped_path and rule_id != "ASG-04":
+            continue
+        if not is_skipped_path and ext not in CODE_EXTS:
+            continue
         if scope_fn is not None and not scope_fn(norm_path, ext):
             continue
-        m = pattern.search(content)
-        if not m:
-            continue
-        if exempt_fn is not None and exempt_fn(content, m):
-            continue
-        seen_rules.add(rule_id)
-        findings.append(f"[{rule_id} {cwe}] {msg}")
+        for m in pattern.finditer(content):
+            if is_skipped_path and rule_id == "ASG-04" and SYNTHETIC_SECRET_MARKER_RE.search(m.group(0)):
+                continue
+            if exempt_fn is not None and exempt_fn(content, m):
+                continue
+            seen_rules.add(rule_id)
+            findings.append(f"[{rule_id} {cwe}] {msg}")
+            break
 
     if findings:
         reason = (

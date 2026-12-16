@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 SENSITIVE_PATH_RE = re.compile(
@@ -19,16 +20,28 @@ SENSITIVE_PATH_RE = re.compile(
     re.IGNORECASE,
 )
 SKIP_PATH_RE = re.compile(
-    r"(^|/)(tests?|__tests__|spec|fixtures?|benchmark|docs?|reports?|adversarial-security-gate|google-deepmind-neon-security-kit)(/|$)|"
+    r"(^|/)(tests?|__tests__|spec|fixtures?|benchmark|docs?|adversarial-security-gate|google-deepmind-neon-security-kit)(/|$)|"
     r"(\.test\.|_test\.|\.spec\.|\.md$)",
     re.IGNORECASE,
 )
 CODE_EXTS = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".py", ".php", ".sql", ".go", ".rb", ".java", ".rs"}
-TEST_CMD_RE = re.compile(
-    r"\b(pytest|phpunit|vitest|jest|mocha|npm\s+test|npm\s+run\s+test|node\s+--test|"
-    r"php\s+tests/|python3?\s+-m\s+unittest|cargo\s+test|go\s+test|bash\s+tests/)\b",
+TEST_CMD_SEGMENT_RE = re.compile(
+    r"^\s*(?:(?:[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'|\"[^\"]*\"|\S+)\s+)*"
+    r"(?:env\s+(?:[A-Za-z_][A-Za-z0-9_]*=\S+\s+)*)?)"
+    r"(?:pytest|phpunit|vitest|jest|mocha|npm\s+test|npm\s+run\s+test|node\s+--test|"
+    r"php\s+tests/|python3?\s+-m\s+(?:unittest|pytest)|cargo\s+test|go\s+test|bash\s+tests/)\b",
     re.IGNORECASE,
 )
+CMD_SPLIT_RE = re.compile(r"(?:&&|\|\||;|\n)")
+
+
+def is_real_test_command(cmd: str) -> bool:
+    for seg in CMD_SPLIT_RE.split(cmd):
+        # Strip inline shell comments before matching command position
+        uncommented = seg.split("#", 1)[0].strip()
+        if uncommented and TEST_CMD_SEGMENT_RE.match(uncommented):
+            return True
+    return False
 
 
 def state_file_for(payload: dict) -> Path | None:
@@ -48,9 +61,18 @@ def load_state(path: Path) -> dict:
 
 
 def save_state(path: Path, data: dict) -> None:
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    os.replace(tmp, path)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".asg_state.", suffix=".tmp")
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data, indent=2))
+        os.replace(tmp_name, path)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def main() -> int:
@@ -88,7 +110,11 @@ def main() -> int:
 
     elif tool_name == "run_command" and isinstance(args, dict):
         cmd = str(args.get("CommandLine") or args.get("command") or "")
-        if cmd and TEST_CMD_RE.search(cmd) and entry.get("sensitive_files"):
+        exit_code = payload.get("exitCode")
+        if exit_code is None and isinstance(payload.get("result"), dict):
+            exit_code = payload["result"].get("exitCode")
+        succeeded = exit_code in (None, 0)
+        if succeeded and cmd and is_real_test_command(cmd) and entry.get("sensitive_files"):
             entry["sensitive_files"] = []
             entry["reminded"] = False
             state[conv_id] = entry
