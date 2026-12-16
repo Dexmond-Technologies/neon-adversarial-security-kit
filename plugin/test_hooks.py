@@ -485,6 +485,105 @@ def main() -> int:
             f"out={out}, state={state}",
         )
 
+        # 4. Sprint 8 Negative Attacker-Path Regressions
+        print("\n4. Sprint 8 Attacker-Path Security Checks")
+
+        # 4a. ASG-09 multi-match bypass: safe DOMPurify before unsafe .innerHTML must STILL deny
+        out, ms = run_hook(
+            PRE_HOOK,
+            make_write(
+                "/srv/app/src/ui/widget.js",
+                "a.innerHTML = DOMPurify.sanitize(safeHtml);\nb.innerHTML = userPayload;\n",
+            ),
+        )
+        latencies.append(ms)
+        check(
+            "ASG-09 multi-match: safe DOMPurify followed by raw .innerHTML is DENIED",
+            out.get("decision") == "deny" and "[ASG-09 " in str(out.get("reason", "")),
+            f"got={out}",
+        )
+
+        # 4b. ASG-07 comment-spoofed / distant origin check bypass must STILL deny
+        out, ms = run_hook(
+            PRE_HOOK,
+            make_write(
+                "/srv/app/src/proxy/bypass.js",
+                "// assertSameOrigin is fake comment\n" + ("const pad = 1;\n" * 40) + "const u = new URL(req.url, base);\n",
+            ),
+        )
+        latencies.append(ms)
+        check(
+            "ASG-07 comment/distant origin spoof does NOT exempt unguarded new URL(req.url, base)",
+            out.get("decision") == "deny" and "[ASG-07 " in str(out.get("reason", "")),
+            f"got={out}",
+        )
+
+        # 4c. Production code under src/reports/ is NOT skipped
+        out, ms = run_hook(
+            PRE_HOOK,
+            make_write(
+                "/srv/app/src/reports/billing_export.js",
+                "el.innerHTML = `<div>${userRow}</div>`;\n",
+            ),
+        )
+        latencies.append(ms)
+        check(
+            "src/reports/ production file is NOT skipped by SKIP_PATH_RE",
+            out.get("decision") == "deny" and "[ASG-09 " in str(out.get("reason", "")),
+            f"got={out}",
+        )
+
+        # 4d. Malformed JSON stdin fails CLOSED (deny)
+        proc = subprocess.run(
+            [sys.executable, str(PRE_HOOK)],
+            input="{not-valid-json",
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        malformed_out = json.loads(proc.stdout.strip())
+        check(
+            "Malformed JSON stdin fails closed (decision=deny)",
+            malformed_out.get("decision") == "deny",
+            f"got={malformed_out}",
+        )
+
+        # 4e. Spoofed test command (echo pytest / true # npm test / non-zero exitCode) does NOT clear sensitive_files
+        conv2 = "conv-spoof-test"
+        run_hook(
+            POST_HOOK,
+            {
+                "conversationId": conv2,
+                "artifactDirectoryPath": tmpdir,
+                "toolCall": {"name": "write_file", "args": {"Path": "/srv/app/src/auth/login.ts", "Content": "x"}},
+            },
+        )
+        for spoof_cmd, exit_code in [
+            ("echo pytest", 0),
+            ("true # npm test", 0),
+            ("pytest tests/auth.py", 1),
+        ]:
+            run_hook(
+                POST_HOOK,
+                {
+                    "conversationId": conv2,
+                    "artifactDirectoryPath": tmpdir,
+                    "exitCode": exit_code,
+                    "toolCall": {"name": "run_command", "args": {"CommandLine": spoof_cmd}},
+                },
+            )
+        state2 = json.loads(state_path.read_text(encoding="utf-8"))
+        check(
+            "Spoofed or failing test commands do NOT clear sensitive_files",
+            state2[conv2]["sensitive_files"] == ["/srv/app/src/auth/login.ts"],
+            f"state2={state2.get(conv2)}",
+        )
+        check(
+            "State file permissions locked to 0o600",
+            (state_path.stat().st_mode & 0o777) == 0o600,
+            f"mode={oct(state_path.stat().st_mode & 0o777)}",
+        )
+
     avg_ms = sum(latencies) / len(latencies) if latencies else 0.0
     print(f"\nSummary: {passed}/{passed + failed} checks PASSED (avg PreToolUse subprocess latency: {avg_ms:.1f} ms)")
     return 0 if failed == 0 else 1

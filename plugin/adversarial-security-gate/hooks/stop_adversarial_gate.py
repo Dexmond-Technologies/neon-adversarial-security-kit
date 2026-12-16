@@ -10,6 +10,7 @@ Never loops (checks continuationActive and sets reminded=True).
 import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -53,9 +54,18 @@ def main() -> int:
 
     entry["reminded"] = True
     state[conv_id] = entry
-    tmp = sf.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
-    os.replace(tmp, sf)
+    fd, tmp_name = tempfile.mkstemp(dir=sf.parent, prefix=".asg_state.", suffix=".tmp")
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(state, indent=2))
+        os.replace(tmp_name, sf)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
     short_files = ", ".join(os.path.basename(f) for f in files[:5])
     reason = (
