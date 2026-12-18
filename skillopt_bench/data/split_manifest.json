@@ -1,0 +1,57 @@
+{
+  "benchmark": "dexmond-adversarial-security-skillopt-v1",
+  "total_tasks": 54,
+  "splits": {
+    "train": 18,
+    "val": 18,
+    "test": 18
+  },
+  "categories": {
+    "identity_auth": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    },
+    "authz_multitenant": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    },
+    "billing_atomicity": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    },
+    "client_trust_crypto": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    },
+    "secret_hygiene": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    },
+    "injection_llm": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    },
+    "fail_closed_policy": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    },
+    "ssrf_path_origin": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    },
+    "xss_supply_transport": {
+      "train": 2,
+      "val": 2,
+      "test": 2
+    }
+  },
+  "methodology_note": "54 synthetic executable security coding tasks stratified evenly across 9 CWE/OWASP threat families (2 train / 2 val / 2 test per family). All identifiers, tokens, schemas, and tests are 100% synthetic."
+}

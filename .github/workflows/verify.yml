@@ -11,17 +11,23 @@ permissions:
 
 jobs:
   verify:
-    name: Plugin Hooks (43 checks) & 10-Case RLVR Benchmark
+    name: Plugin Hooks, 10-Case Core & 54-Case SkillOpt RLVR Benchmark
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
-      - name: Run Antigravity Security Gate Hook Suite (43 checks)
+      - name: Run Antigravity Security Gate Hook Suite (49 checks)
         run: python3 plugin/test_hooks.py
       - name: Run 10-Case Adversarial Security RLVR Benchmark
         run: python3 benchmark/run_benchmark.py
+      - name: Run Hardened Execution Sandbox Negative Suite (31 checks)
+        run: python3 skillopt_bench/test_sandbox.py
+      - name: Run 54-Case Stratified SkillOpt Corpus Calibration
+        run: python3 skillopt_bench/test_corpus.py
+      - name: Run SkillOpt Adapter, Eval Runner & Security Negative Suite
+        run: python3 skillopt_bench/test_adapter.py
       - name: Verify Zero Secret Leaks or Internal Identifiers
         run: |
           python3 - <<'EOF'

@@ -17,15 +17,29 @@ python3 plugin/test_hooks.py
 
 # 2. Run the 10-case Synthetic Adversarial RLVR Verifier Suite (generates benchmark/results.json)
 python3 benchmark/run_benchmark.py
+
+# 3. Verify the 54-Case Stratified SkillOpt RLVR Benchmark, Hardened Sandbox & Adapter (stdlib-only)
+python3 skillopt_bench/test_sandbox.py
+python3 skillopt_bench/test_corpus.py
+python3 skillopt_bench/test_adapter.py
+
+# 4. Run the standalone before/after evaluator (reference calibration, offline mock, or live OpenAI-compatible API)
+python3 skillopt_bench/eval_runner.py --mode reference --split test
+python3 skillopt_bench/eval_runner.py --mode live --split test \
+  --skill plugin/adversarial-security-gate/skills/adversarial-red-team/SKILL.md \
+  --api-base https://api.openai.com/v1 --model gpt-4o --api-key-env OPENAI_API_KEY
 ```
 
 ### Verified Reference Harness Results
 
 | Suite | Result | Key Takeaway |
 |---|---|---|
-| `plugin/test_hooks.py` | **43 / 43 PASS** | All 12 `PreToolUse` deny rules (`ASG-01A/B/C`, `ASG-02..ASG-10`) block cleanly; zero false positives on safe & test files; `Stop` hook is strictly loop-free |
+| `plugin/test_hooks.py` | **49 / 49 PASS** | All 12 `PreToolUse` deny rules (`ASG-01A/B/C`, `ASG-02..ASG-10`) block cleanly; zero false positives on safe & test files; `Stop` hook is strictly loop-free |
 | `benchmark/run_benchmark.py` (Ref Vulnerable) | **10 / 10 Happy-Path PASS · 10 / 10 Exploits Caught** | Proves verifier sensitivity on synthetic happy-path shortcuts that pass standard unit tests (not a live model score) |
-| `benchmark/run_benchmark.py` (Ref Hardened) | **10 / 10 Happy-Path PASS · 10 / 10 Attacker PASS** | **100% Secure** across all 10 CWE / OWASP LLM01 synthetic reference cases in **~43 ms** |
+| `benchmark/run_benchmark.py` (Ref Hardened) | **10 / 10 Happy-Path PASS · 10 / 10 Attacker PASS** | **100% Secure** across all 10 CWE / OWASP LLM01 synthetic reference cases |
+| `skillopt_bench/test_sandbox.py` | **31 / 31 PASS** | Hardened execution sandbox (`unshare` namespaces + Linux kernel `seccomp-bpf` + private verdict pipe FD + C-level thread-exit sync + SQLite `ATTACH` authorizer) |
+| `skillopt_bench/test_corpus.py` | **54 / 54 Calibrated** | 9 CWE/OWASP threat families stratified `18 train / 18 val / 18 test` (2 per split per family): 54/54 vulnerable blindspots (`-1.0`) & 54/54 hardened secure (`+1.0`) |
+| `skillopt_bench/test_adapter.py` | **11 / 11 PASS** | Verified live against `skillopt==0.2.0` (`SplitDataLoader`, `EnvAdapter`, `BatchSpec`, `RolloutResult`, `load_config`); header-only auth, SSRF/redirect blocking, NaN-safe gate & recursive secret scrubbing |
 
 ---
 
