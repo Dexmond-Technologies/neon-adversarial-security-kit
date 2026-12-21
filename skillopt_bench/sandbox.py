@@ -1105,6 +1105,16 @@ def _main() -> None:
             main_mod.__dict__.pop(attr, None)
     del main_mod
 
+    # Scrub any wrapper-injected env vars (e.g. bwrap --chdir setting PWD).
+    _allowed_env = {
+        "PATH", "LANG", "LC_ALL", "HOME", "TMPDIR",
+        "PYTHONNOUSERSITE", "PYTHONDONTWRITEBYTECODE", "PYTHONHASHSEED",
+    }
+    for _ek in list(os.environ.keys()):
+        if _ek not in _allowed_env:
+            os.environ.pop(_ek, None)
+    del _allowed_env
+
     # Redirect stdout/stderr to bounded buffers before running untrusted code.
     sys.stdout = _BoundedWriter(65536)
     sys.stderr = _BoundedWriter(65536)
